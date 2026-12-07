@@ -152,9 +152,11 @@ This also supports the orchestration plan: a snapshot can be reloaded by deletin
 | Dashboard tool | Looker Studio (needs exported data) / Streamlit (reads DuckDB directly) | Pending |
 | Reviews grain | Detailed (current) / daily aggregate per listing | Detailed, 1.5 million rows is small |
 
-## 6. Next steps
+## 6. Warehouse load
 
-1. Implement `load_warehouse`: fill the dimensions, then the facts, using delete-and-insert by `snapshot_date` in one transaction.
-2. Implement `mark_processed`: insert the snapshot into `processed_snapshots` after every task succeeds.
-3. Build `dim_date` with the holiday list.
-4. Connect the dashboard to `vw_listing_summary` and the fact tables.
+The daily runner fills dimensions before facts and reconciles the listing and
+fact rows for the selected snapshot in one transaction. It keeps stable neighbourhood
+keys and commits the `processed_snapshots` record with the data. The date
+dimension covers dates observed in the calendar and reviews.
+
+The holiday list and dashboard connection are pending.

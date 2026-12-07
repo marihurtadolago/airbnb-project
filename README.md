@@ -12,20 +12,18 @@ The project studies where Airbnb accommodation is concentrated in Madrid and how
 | Validation and transformation | DuckDB SQL, run from Python |
 | Data format | Parquet |
 | Data warehouse | DuckDB (local) |
-| Orchestration | Apache Airflow, daily at 06:00 UTC (local); scheduled Azure container job in production |
+| Orchestration | macOS launchd, daily at 07:00 local time (provisional) |
 | Cloud storage | Azure Blob Storage, accessed through the Python SDK |
 | Dashboard | To be decided |
 
 ## Pipeline
 
 ```text
-Inside Airbnb -> download (data/raw + Azure) -> validate -> transform with DuckDB
+Inside Airbnb -> download (data/raw) -> validate -> transform with DuckDB
   -> curated Parquet (+ rejected records) -> DuckDB warehouse -> dashboard
 ```
 
-Implemented today: download, raw validation, transformation, integration and validation of the curated data with DuckDB, with logging and failure alerts. Azure storage, automatic snapshot detection, scheduled execution and warehouse loading are still pending.
-
-When orchestration is in place, a daily run will check whether a new Madrid snapshot exists. If it does, the pipeline will process it and record it in the `processed_snapshots` table. If not, the run will end successfully without changes.
+The daily run checks the Inside Airbnb index for the latest Madrid snapshot. It validates and loads a new snapshot into DuckDB, then records it in `processed_snapshots` in the same transaction. An already-loaded snapshot ends the run successfully without reprocessing files. Azure storage and managed orchestration are planned.
 
 ### Results for snapshot 2026-09-17
 
@@ -51,13 +49,13 @@ The integration produces a listing-level summary of 23,109 rows and passes all 1
 
 ## Project status
 
-Checkpoint 2 (25 November 2026): architecture, ETL and monitoring.
+Checkpoint 2 follow-up (7 December 2026).
 
 - [x] Lifecycle mapping
 - [x] Architecture and cluster design
-- [x] Orchestration plan (design; the DAG and the production job are not implemented yet)
+- [x] Provisional daily schedule on macOS (Airflow and Azure deployment pending)
 - [x] Working ingestion and integration (Azure upload pending)
-- [ ] Data warehouse model (in progress: schema defined in `sql/create_tables.sql`)
+- [x] Local DuckDB warehouse loaded with the Madrid snapshot
 - [x] Logging and alerting design (implemented for local runs; log upload to Azure, log retention and the missed-run alert are pending)
 
 ## Repository structure
@@ -73,6 +71,10 @@ pipeline/
   alerts.py               sends alerts to the team chat through a webhook
   ingestion.py            download and validate the raw files (tasks 2 and 4)
   integration.py          clean, combine and validate the data with DuckDB (tasks 5-7)
+  run_daily.py            discover and process the latest snapshot
+  warehouse.py            load the warehouse and register the snapshot atomically
+deploy/install_launch_agent.py  install the provisional macOS schedule
+sql/load_snapshot.sql     load dimensions and facts from curated Parquet
 sql/create_tables.sql     data warehouse schema (star schema)
 docs/                     lifecycle, architecture, orchestration, data model, logging and alerting, Checkpoint 2 status
 evidence/
@@ -80,8 +82,6 @@ evidence/
   benchmark_star_vs_snowflake.py            star vs snowflake measurement (data model decision)
   benchmark_star_vs_snowflake_2026-09-17.json  its results
 ```
-
-Planned: `pipeline/cloud.py` (Azure upload), `pipeline/checks.py`, `pipeline/tasks.py`, `pipeline/run_daily.py`, `dags/` (Airflow DAG) and `deploy/` (Azure scheduled job).
 
 Local folders `data/`, `warehouse/` and `logs/` are created by the pipeline and excluded by `.gitignore`.
 
@@ -95,12 +95,28 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-Download and validate the raw files, then clean, combine and validate them (this writes the report in `evidence/`):
+Run discovery, ingestion, quality checks and the warehouse load:
 
 ```bash
-python -m pipeline.ingestion
-python -m pipeline.integration
+python -m pipeline.run_daily
+python -m pipeline.run_daily --force-snapshot-date 2026-09-17
 ```
+
+The second command explicitly reloads that snapshot. The database is
+`warehouse/airbnb.duckdb`. Query `processed_snapshots` for load history and
+`vw_listing_summary` for the latest listing-level results.
+
+To install and test the provisional schedule on macOS:
+
+```bash
+python deploy/install_launch_agent.py
+launchctl kickstart "gui/$(id -u)/org.madrid-airbnb.daily"
+launchctl print "gui/$(id -u)/org.madrid-airbnb.daily"
+```
+
+The agent runs at 07:00 in the Mac's local time zone while the user is logged in.
+The Mac must be powered on. Check `logs/launchd.log` and `logs/runs.jsonl` for
+results.
 
 Optional: send a test alert (needs `ALERT_WEBHOOK_URL` in `.env`) and repeat the star vs snowflake measurement:
 
