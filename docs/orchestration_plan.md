@@ -2,6 +2,17 @@
 
 ---
 
+## Provisional macOS schedule
+
+The current deployment uses launchd at 07:00 local time. It runs
+`python -m pipeline.run_daily` against the local DuckDB warehouse. The runner
+checks the Inside Airbnb index, validates and transforms new data, then commits
+the warehouse load and the processed-snapshot record together. It exits
+successfully when the snapshot has already been loaded. The
+[README](../README.md#how-to-run) documents installation and manual runs.
+
+The sections below describe the target Airflow and Azure setup.
+
 ## 1. Objective
 
 Run the whole pipeline **automatically once a day**. Each daily run must:
@@ -97,7 +108,7 @@ The same snapshot must never be loaded twice, and re-running a task must never c
 - **State table:** `processed_snapshots(snapshot_date, run_id, loaded_at, status)` is a metadata table inside the data warehouse, next to the fact and dimension tables.
 - **Check step:** `check_new_snapshot` compares the latest published date with this table. If the date is present, the run ends with no updates.
 - **Raw layer is immutable:** files go to `data/raw/YYYY-MM-DD/` locally and to `raw/YYYY-MM-DD/` in Azure Blob Storage, and are never overwritten.
-- **Idempotent load:** every fact row carries a `snapshot_date`. The load deletes any existing rows for that date and inserts the new ones in one transaction. Running the same snapshot twice gives the same result.
+- **Idempotent load:** every fact row carries a `snapshot_date`. The load inserts new rows, updates changed rows and removes rows absent from the source for that date in one transaction. Running the same snapshot twice gives the same result.
 - **Failed run recovery:** if the run fails before `mark_processed`, the snapshot is still "new" on the next daily run, which retries it automatically.
 
 ---

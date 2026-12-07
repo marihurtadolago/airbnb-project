@@ -28,3 +28,6 @@ logs/
 
 # Claude Code personal settings
 .claude/settings.local.json
+
+# Local DuckDB warehouse
+warehouse/
