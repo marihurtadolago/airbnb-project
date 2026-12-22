@@ -2,5 +2,9 @@
 # Install with: pip install -r requirements.txt
 duckdb>=1.4              # validation, transformation and data warehouse
 requests            # downloading files from Inside Airbnb
-azure-storage-blob  # Azure Blob Storage SDK (cloud copy of raw and curated data)
+azure-storage-blob  # Azure Blob Storage SDK (cloud copy of raw files and reduced logs)
 python-dotenv       # loads local settings and secrets from the .env file
+azure-identity>=1.17,<2
+streamlit>=1.50,<2
+pandas>=2.2,<4
+altair>=5.4,<7

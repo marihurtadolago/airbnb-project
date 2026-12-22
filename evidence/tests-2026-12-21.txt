@@ -1,0 +1,14 @@
+test_interaction (test_dashboard.Dashboard.test_interaction) ... ok
+test_alert_threshold (test_pipeline.Pipeline.test_alert_threshold) ... ok
+test_blob_roundtrip (test_pipeline.Pipeline.test_blob_roundtrip) ... ok
+test_daily_reload_new_version_and_rollback (test_pipeline.Pipeline.test_daily_reload_new_version_and_rollback) ... ok
+test_missing_columns (test_pipeline.Pipeline.test_missing_columns) ... ok
+test_quality (test_pipeline.Pipeline.test_quality) ... ok
+test_retention (test_pipeline.Pipeline.test_retention) ... ok
+test_transient_retry (test_pipeline.Pipeline.test_transient_retry) ... ok
+test_write_once (test_pipeline.Pipeline.test_write_once) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 2.044s
+
+OK

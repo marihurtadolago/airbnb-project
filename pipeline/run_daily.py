@@ -18,6 +18,7 @@ if sys.platform == "win32":
 else:
     import fcntl
 
+from pipeline import cloud
 from pipeline.alerts import send_alert
 from pipeline.ingestion import download_files, validate_raw
 from pipeline.integration import aggregate_all, transform_clean, validate_curated
@@ -37,6 +38,7 @@ RETRY_DELAY_SECONDS = 5 * 60  # doubles after each failed attempt
 RETRIES = {
     "discover_snapshot": 3,
     "download_files": 3,
+    "backup_raw": 2,
     "validate_raw": 0,  # bad data will not fix itself
     "transform_clean": 1,
     "aggregate_all": 1,
@@ -184,12 +186,17 @@ def main() -> None:
             if not forced:
                 check_freshness(snapshot)
                 if snapshot_is_loaded(snapshot):
+                    if cloud.enabled():
+                        run_task(run, validate_raw, snapshot)
+                        run_task(run, cloud.backup_raw, snapshot)
                     run["outcome"] = "already_loaded"
                     log.info("Snapshot %s is already loaded", snapshot)
                     return
 
             run_task(run, download_files, snapshot)
             run_task(run, validate_raw, snapshot)
+            if cloud.enabled():
+                run_task(run, cloud.backup_raw, snapshot)
             counts = run_task(run, transform_clean, snapshot)
             check_rejections(counts)
             run_task(run, aggregate_all, snapshot)

@@ -5,8 +5,7 @@ Pipeline tasks covered here (see docs/orchestration_plan.md, section 5):
     task 4  validate_raw    check that every raw file exists, is not empty and
                             has the columns the rest of the pipeline needs
 
-Task 3 (store_raw, upload to Azure) lives in this module too, but it is added
-together with pipeline/cloud.py.
+The daily runner calls pipeline.cloud after raw validation when configured.
 
 Run it on its own with:
     python -m pipeline.ingestion            # uses default_snapshot_date from the config

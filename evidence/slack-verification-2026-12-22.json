@@ -1,0 +1,11 @@
+{
+  "checked_at": "2026-12-22T09:58:30+00:00",
+  "service": "Slack Incoming Webhooks",
+  "test": "pipeline.alerts.send_alert",
+  "http_status": 200,
+  "acknowledgement": "ok",
+  "channel_verified": true,
+  "channel": "#pipeline-alerts",
+  "sender": "Madrid Airbnb Pipeline",
+  "verification": "Matched the Connection check message and its UTC timestamp in the Slack channel."
+}

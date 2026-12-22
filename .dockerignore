@@ -1,0 +1,8 @@
+**
+!requirements.txt
+!pipeline/
+!pipeline/*.py
+!config/
+!config/sources.json
+!sql/
+!sql/*.sql

@@ -1,0 +1,63 @@
+{
+  "verified_utc": "2026-12-22T09:45:41+00:00",
+  "provider": "Azure Blob Storage",
+  "public_access": false,
+  "files": [
+    {
+      "name": "listings.csv.gz",
+      "bytes": 11812658,
+      "created_utc": "2026-12-22T09:27:12+00:00",
+      "sha256": "df7566e731727cd07925e8ad70e17e1f53ec5ac354e9e1ac2ada44c871aa4082",
+      "original_recovery_metadata_match": true
+    },
+    {
+      "name": "calendar.csv.gz",
+      "bytes": 20425402,
+      "created_utc": "2026-12-22T09:27:13+00:00",
+      "sha256": "a67236bae3044d7f1f87ae0f20901076bf1566cfa3575a8a56b09317459f55cb",
+      "original_recovery_metadata_match": true
+    },
+    {
+      "name": "reviews.csv.gz",
+      "bytes": 174120869,
+      "created_utc": "2026-12-22T09:27:23+00:00",
+      "sha256": "f276094a009946aad5ba1fdcd560219a80997ad9e472274d70c3af73f20f2d29",
+      "original_recovery_metadata_match": true
+    },
+    {
+      "name": "neighbourhoods.csv",
+      "bytes": 3004,
+      "created_utc": "2026-12-22T09:27:23+00:00",
+      "sha256": "3c20e32be7600ce9dbdb3ea7d87f8322fdb8e28a43521250edaf40f486fa7587",
+      "original_recovery_metadata_match": true
+    }
+  ],
+  "launchd_manual_test": {
+    "run_id": "20261222T093735-9095a8",
+    "snapshot_date": "2026-09-17",
+    "started_at": "2026-12-22T09:37:35+00:00",
+    "status": "success",
+    "outcome": "already_loaded",
+    "tasks": {
+      "discover_snapshot": {
+        "status": "success",
+        "seconds": 0.3
+      },
+      "snapshot_is_loaded": {
+        "status": "success",
+        "seconds": 0.2
+      },
+      "validate_raw": {
+        "status": "success",
+        "seconds": 0.0
+      },
+      "backup_raw": {
+        "status": "success",
+        "seconds": 2.6
+      }
+    },
+    "seconds": 3.1
+  },
+  "remote_summary_matches": true,
+  "bytes": 206361933
+}

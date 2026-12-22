@@ -108,6 +108,13 @@ def monitored_run(snapshot_date: str):
         with open(RUNS_FILE, "a", encoding="utf-8") as f:
             f.write(json.dumps(_run, default=str) + "\n")
         log.info("run finished: %s in %.1f s", _run["status"], _run["seconds"])
+        # Archive only completed summaries. A failed log copy cannot undo a commit.
+        from pipeline import cloud
+        if cloud.enabled():
+            try:
+                cloud.backup_log(_run)
+            except Exception as exc:
+                send_alert("WARNING", "run log backup failed", type(exc).__name__)
         utils.set_run_id("-")
 
 

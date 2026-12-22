@@ -12,6 +12,7 @@ Check that the channel works with:
 import logging
 import os
 import sys
+from urllib.parse import urlsplit
 
 import requests
 from dotenv import load_dotenv
@@ -34,7 +35,11 @@ def send_alert(severity: str, title: str, details: str = "") -> bool:
     message = f"[{severity}] Madrid Airbnb pipeline: {title}"
     if details:
         message += f"\n{details}"
-    log.log(getattr(logging, severity, logging.WARNING), "alert: %s", message.replace("\n", " | "))
+    log.log(
+        getattr(logging, severity, logging.WARNING),
+        "alert: %s",
+        message.replace("\n", " | "),
+    )
 
     url = os.getenv("ALERT_WEBHOOK_URL")
     if not url:
@@ -43,10 +48,18 @@ def send_alert(severity: str, title: str, details: str = "") -> bool:
 
     message = message[:MAX_MESSAGE_LENGTH]
     try:
-        response = requests.post(url, json={"content": message, "text": message},
-                                 timeout=TIMEOUT_SECONDS)
+        slack = urlsplit(url).hostname in {"hooks.slack.com", "hooks.slack-gov.com"}
+        payload = {"text": message} if slack else {"content": message, "text": message}
+        response = requests.post(
+            url, json=payload, timeout=TIMEOUT_SECONDS, allow_redirects=False
+        )
         response.raise_for_status()
-    except requests.RequestException as exc:
+        if response.is_redirect or (
+            slack and (response.status_code != 200 or response.text.strip() != "ok")
+        ):
+            log.error("webhook did not acknowledge the alert")
+            return False
+    except (ValueError, requests.RequestException) as exc:
         # Only the error type is logged: the full message contains the URL, which is a secret.
         log.error("alert could not be delivered (%s)", type(exc).__name__)
         return False
@@ -56,5 +69,7 @@ def send_alert(severity: str, title: str, details: str = "") -> bool:
 if __name__ == "__main__":
     if "--test" not in sys.argv:
         sys.exit("usage: python -m pipeline.alerts --test")
-    delivered = send_alert("INFO", "test alert", "If you can read this, alerts are working.")
+    delivered = send_alert(
+        "INFO", "test alert", "If you can read this, alerts are working."
+    )
     sys.exit(0 if delivered else 1)

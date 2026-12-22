@@ -1,0 +1,32 @@
+# Configuration template. Replace placeholders before provisioning.
+location: westeurope
+identity:
+  type: SystemAssigned
+properties:
+  environmentId: "<CONTAINER_APPS_ENVIRONMENT_RESOURCE_ID>"
+  configuration:
+    triggerType: Schedule
+    replicaTimeout: 14400
+    replicaRetryLimit: 0
+    scheduleTriggerConfig:
+      cronExpression: "0 6 * * *"
+      parallelism: 1
+      replicaCompletionCount: 1
+  template:
+    containers:
+      - name: madrid
+        image: "<PUBLISHED_IMAGE_WITH_TAG>"
+        resources:
+          cpu: 2
+          memory: 4Gi
+        env:
+          - name: AZURE_STORAGE_ACCOUNT
+            value: "<PRIVATE_STORAGE_ACCOUNT>"
+        volumeMounts:
+          - {volumeName: data, mountPath: /app/data}
+          - {volumeName: logs, mountPath: /app/logs}
+          - {volumeName: warehouse, mountPath: /app/warehouse}
+    volumes:
+      - {name: data, storageType: AzureFile, storageName: madrid-data}
+      - {name: logs, storageType: AzureFile, storageName: madrid-logs}
+      - {name: warehouse, storageType: AzureFile, storageName: madrid-warehouse}

@@ -1,0 +1,43 @@
+{
+    "run_id": "20261221T195530-d2b7eb",
+    "snapshot_date": "2026-09-17",
+    "started_at": "2026-12-21T19:55:30+00:00",
+    "tasks": {
+        "download_files": {
+            "status": "success",
+            "seconds": 0.0
+        },
+        "validate_raw": {
+            "status": "success",
+            "seconds": 0.0
+        },
+        "backup_raw": {
+            "status": "success",
+            "seconds": 0.1
+        },
+        "transform_clean": {
+            "status": "success",
+            "seconds": 2.7
+        },
+        "aggregate_all": {
+            "status": "success",
+            "seconds": 0.1
+        },
+        "validate_curated": {
+            "status": "success",
+            "seconds": 0.1
+        },
+        "load_warehouse": {
+            "status": "success",
+            "seconds": 7.0
+        }
+    },
+    "warehouse_rows": {
+        "dim_listing": 23109,
+        "fact_availability": 8438629,
+        "fact_review": 1524765
+    },
+    "outcome": "loaded",
+    "status": "success",
+    "seconds": 10.0
+}

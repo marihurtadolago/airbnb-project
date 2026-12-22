@@ -31,3 +31,6 @@ logs/
 
 # Local DuckDB warehouse
 warehouse/
+
+# Local submission bundle
+/airbnb-project-review-*.zip

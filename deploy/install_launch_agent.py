@@ -2,6 +2,7 @@
 
 import os
 import plistlib
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -23,10 +24,18 @@ def main() -> None:
     plist = agents / f"{LABEL}.plist"
     logs = PROJECT_ROOT / "logs"
     logs.mkdir(exist_ok=True)
+    # launchd does not inherit the interactive shell's Azure CLI search path.
+    search_path = "/usr/bin:/bin:/usr/sbin:/sbin"
+    azure_cli = shutil.which("az")
+    if azure_cli:
+        cli_dir = str(Path(azure_cli).absolute().parent)
+        if cli_dir not in search_path.split(os.pathsep):
+            search_path += os.pathsep + cli_dir
     config = {
         "Label": LABEL,
         "ProgramArguments": [str(python), "-m", "pipeline.run_daily"],
         "WorkingDirectory": str(PROJECT_ROOT),
+        "EnvironmentVariables": {"PATH": search_path},
         "StartCalendarInterval": {"Hour": 7, "Minute": 0},
         "StandardOutPath": str(logs / "launchd.log"),
         "StandardErrorPath": str(logs / "launchd.log"),

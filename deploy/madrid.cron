@@ -1,0 +1,2 @@
+# Install in the service user's crontab on a single Linux VM configured for UTC.
+0 6 * * * cd /srv/madrid && .venv/bin/python -m pipeline.run_daily >> logs/scheduler.log 2>&1
